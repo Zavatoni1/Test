@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LED Connection — Product Catalog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <img id="nav-logo-img" src="" alt="LED Connection">
+    <div class="nav-logo-text">LED <span>CONNECTION</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="catalog.html">Full Catalog</a></li>
+    <li><a href="catalog.html?app=Interior">Interior</a></li>
+    <li><a href="catalog.html?app=Exterior">Exterior</a></li>
+    <li><a href="catalog.html" class="nav-cta">Browse All SKUs</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <img id="hero-logo" src="" alt="LED Connection" class="hero-logo">
+      <div class="hero-eyebrow">Internal Inventory Reference</div>
+      <h1 class="hero-title">
+        Product<br><span>Catalog</span>
+      </h1>
+      <p class="hero-sub">Complete SKU reference for all LED Connection product lines. Search, filter, and cross-reference vendor codes instantly.</p>
+      <div class="hero-stats" id="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">4,449</div><div class="hero-stat-lbl">Total SKUs</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">15</div><div class="hero-stat-lbl">Product Families</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">9</div><div class="hero-stat-lbl">Categories</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">4</div><div class="hero-stat-lbl">Vendor Partners</div></div>
+      </div>
+      <div class="hero-actions">
+        <a href="catalog.html" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Browse Full Catalog
+        </a>
+        <a href="catalog.html?app=Exterior" class="btn btn-outline">Exterior Products</a>
+        <a href="catalog.html?app=Interior" class="btn btn-outline">Interior Products</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES SECTION -->
+  <div class="section" style="border-top:1px solid var(--black4); background: var(--black2);">
+    <div class="section-header">
+      <div class="section-eyebrow">Product Lines</div>
+      <h2 class="section-title">Browse by <span>Category</span></h2>
+      <p class="section-sub">Select a category to view filtered products</p>
+    </div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+
+  <!-- APPLICATION SPLIT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">Application</div>
+      <h2 class="section-title">Interior <span>&</span> Exterior</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <a href="catalog.html?app=Interior" style="text-decoration:none;">
+        <div class="cat-card" style="background:var(--int-bg); border-color:var(--int-txt); min-height:160px;">
+          <div style="font-size:2.5rem;">🏭</div>
+          <div class="cat-card-name" style="color:#7DB8D8; font-size:1.6rem;">Interior</div>
+          <div class="cat-card-count" style="color:#5BA4D4;" id="int-count">Loading…</div>
+          <div style="color:#5BA4D4; font-size:0.82rem; margin-top:4px;">High Bays · Troffers · Backlit Panels · Strip Lights · Vapor Tight</div>
+        </div>
+      </a>
+      <a href="catalog.html?app=Exterior" style="text-decoration:none;">
+        <div class="cat-card" style="background:var(--ext-bg); border-color:var(--ext-txt); min-height:160px;">
+          <div style="font-size:2.5rem;">🌐</div>
+          <div class="cat-card-name" style="color:var(--orange); font-size:1.6rem;">Exterior</div>
+          <div class="cat-card-count" style="color:var(--orange-d);" id="ext-count">Loading…</div>
+          <div style="color:#C0692A; font-size:0.82rem; margin-top:4px;">Area Lights · Wall Packs · Canopies</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-logo">LED <span>CONNECTION</span></div>
+  <div class="footer-text">Internal Product Catalog — For Reference Use Only</div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+// Inject logo
+document.getElementById('nav-logo-img').src = LOGO_B64;
+document.getElementById('hero-logo').src = LOGO_B64;
+
+// Category config
+const CAT_CONFIG = {
+  'Area Light':        { icon:'💡', app:'Exterior' },
+  'High Bay UFO':      { icon:'🏭', app:'Interior' },
+  'Linear High Bay':   { icon:'📐', app:'Interior' },
+  'Wall Pack':         { icon:'🔆', app:'Exterior' },
+  'Canopy':            { icon:'⛽', app:'Exterior' },
+  'Zeta Line Strip':   { icon:'〰️', app:'Interior' },
+  'Backlit Panel':     { icon:'🔲', app:'Interior' },
+  'Troffer':           { icon:'🔳', app:'Interior' },
+  'Vapor Tight':       { icon:'💧', app:'Interior / Exterior' },
+};
+
+// Count by category
+const catCounts = {};
+const appCounts = { Interior:0, Exterior:0, 'Interior / Exterior':0 };
+CATALOG_DATA.forEach(p => {
+  catCounts[p.category] = (catCounts[p.category]||0)+1;
+  if(appCounts[p.application]!==undefined) appCounts[p.application]++;
+});
+
+// App counts
+document.getElementById('int-count').textContent = (appCounts['Interior']||0).toLocaleString() + ' SKUs';
+document.getElementById('ext-count').textContent = (appCounts['Exterior']||0).toLocaleString() + ' SKUs';
+
+// Render category cards
+const grid = document.getElementById('cat-grid');
+Object.entries(catCounts).sort((a,b)=>b[1]-a[1]).forEach(([cat,cnt])=>{
+  const cfg = CAT_CONFIG[cat]||{icon:'💡',app:'Exterior'};
+  const appClass = cfg.app==='Interior'?'badge-int': cfg.app==='Exterior'?'badge-ext':'badge-both';
+  const appDot   = cfg.app==='Interior'?'🔵': cfg.app==='Exterior'?'🟠':'⚪';
+  grid.innerHTML += `
+    <a href="catalog.html?cat=${encodeURIComponent(cat)}" class="cat-card">
+      <div class="cat-card-icon">${cfg.icon}</div>
+      <div class="cat-card-name">${cat}</div>
+      <div class="cat-card-count">${cnt.toLocaleString()} SKUs</div>
+      <div class="cat-app-badge ${appClass}">${appDot} ${cfg.app}</div>
+    </a>`;
+});
+</script>
+</body>
+</html>
