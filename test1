@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full Catalog — LED Connection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <img id="nav-logo-img" src="" alt="LED Connection">
+    <div class="nav-logo-text">LED <span>CONNECTION</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="catalog.html" class="active">Full Catalog</a></li>
+    <li><a href="catalog.html?app=Interior">Interior</a></li>
+    <li><a href="catalog.html?app=Exterior">Exterior</a></li>
+    <li><a href="catalog.html" class="nav-cta">Browse All SKUs</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+<div class="catalog-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">🔽 Filters</div>
+
+    <!-- Application -->
+    <div class="filter-group">
+      <span class="filter-label">Application</span>
+      <div class="filter-chips" id="app-chips">
+        <div class="chip active" data-val="">All</div>
+        <div class="chip" data-val="Interior">🔵 Interior</div>
+        <div class="chip" data-val="Exterior">🟠 Exterior</div>
+        <div class="chip" data-val="Interior / Exterior">⚪ Both</div>
+      </div>
+    </div>
+
+    <!-- Product Category -->
+    <div class="filter-group">
+      <span class="filter-label">Product Category</span>
+      <select class="filter-select" id="cat-select">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+
+    <!-- Product Family -->
+    <div class="filter-group">
+      <span class="filter-label">Product Family / Model</span>
+      <select class="filter-select" id="family-select">
+        <option value="">All Families</option>
+      </select>
+    </div>
+
+    <!-- Wattage -->
+    <div class="filter-group">
+      <span class="filter-label">Wattage</span>
+      <select class="filter-select" id="watt-select">
+        <option value="">All Wattages</option>
+      </select>
+    </div>
+
+    <!-- CCT -->
+    <div class="filter-group">
+      <span class="filter-label">Color Temperature (CCT)</span>
+      <div class="filter-chips" id="cct-chips">
+        <div class="chip active" data-val="">All</div>
+      </div>
+    </div>
+
+    <!-- Voltage -->
+    <div class="filter-group">
+      <span class="filter-label">Voltage</span>
+      <div class="filter-chips" id="volt-chips">
+        <div class="chip active" data-val="">All</div>
+      </div>
+    </div>
+
+    <!-- Vendor -->
+    <div class="filter-group">
+      <span class="filter-label">Vendor Brand</span>
+      <div class="filter-chips" id="vendor-chips">
+        <div class="chip active" data-val="">All</div>
+      </div>
+    </div>
+
+    <div class="active-count" id="active-count"></div>
+    <button class="clear-filters-btn" id="clear-btn">✕ Clear All Filters</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="catalog-main">
+
+    <!-- Export bar -->
+    <div class="export-bar">
+      <span class="export-label">📤 Export</span>
+      <button class="btn btn-sm btn-ghost" id="export-csv-btn">Download CSV</button>
+      <button class="btn btn-sm btn-outline" id="export-json-btn">Download JSON</button>
+      <div class="ml-auto" style="font-size:0.78rem; color:var(--grey3);">
+        Exporting <strong id="export-count" style="color:var(--orange)">0</strong> visible SKUs
+      </div>
+    </div>
+
+    <!-- Top bar -->
+    <div class="catalog-topbar">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" id="search-input" type="text"
+          placeholder="Search by LC code, vendor code, family, wattage…">
+      </div>
+      <div class="result-count" id="result-count"><strong>0</strong> results</div>
+      <select class="filter-select" id="per-page" style="width:auto;">
+        <option value="50">50 / page</option>
+        <option value="100" selected>100 / page</option>
+        <option value="200">200 / page</option>
+        <option value="500">500 / page</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="catalog-table" id="catalog-table">
+        <thead>
+          <tr>
+            <th data-col="id" style="width:50px"># <span class="sort-icon">↕</span></th>
+            <th data-col="application" style="width:100px">App <span class="sort-icon">↕</span></th>
+            <th data-col="category">Category <span class="sort-icon">↕</span></th>
+            <th data-col="family">Family <span class="sort-icon">↕</span></th>
+            <th data-col="lcCode">LC Code <span class="sort-icon">↕</span></th>
+            <th data-col="vendorBrand" style="width:90px">Vendor <span class="sort-icon">↕</span></th>
+            <th data-col="vendorCode">Vendor Code <span class="sort-icon">↕</span></th>
+            <th data-col="wattage" style="width:80px">Watts <span class="sort-icon">↕</span></th>
+            <th data-col="cct" style="width:110px">CCT <span class="sort-icon">↕</span></th>
+            <th data-col="voltage" style="width:90px">Voltage <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div id="no-results" class="no-results hidden">
+      <div class="no-results-icon">🔍</div>
+      <div class="no-results-title">No results found</div>
+      <p style="color:var(--grey3); font-size:0.9rem;">Try adjusting your filters or search term</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:16px;" id="clear-btn2">Clear All Filters</button>
+    </div>
+    <div id="pagination" class="pagination"></div>
+  </main>
+</div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-eyebrow" id="m-eyebrow">Product Detail</div>
+        <div class="modal-title" id="m-title">—</div>
+        <div style="display:flex; gap:8px; margin-top:8px;" id="m-badges"></div>
+      </div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Codes -->
+      <div>
+        <div class="modal-section-title">SKU Codes</div>
+        <div class="modal-codes">
+          <div class="code-block">
+            <div>
+              <div class="code-block-label">LC Code (LED Connection)</div>
+              <div class="code-block-val" id="m-lc-code">—</div>
+            </div>
+            <button class="copy-btn" data-target="m-lc-code">Copy</button>
+          </div>
+          <div class="code-block">
+            <div>
+              <div class="code-block-label">Vendor Code</div>
+              <div class="code-block-val orange" id="m-vendor-code">—</div>
+            </div>
+            <button class="copy-btn" data-target="m-vendor-code">Copy</button>
+          </div>
+        </div>
+      </div>
+      <!-- Specs -->
+      <div>
+        <div class="modal-section-title">Specifications</div>
+        <div class="modal-grid">
+          <div class="modal-field"><label>Product Family</label><div class="val" id="m-family">—</div></div>
+          <div class="modal-field"><label>Category</label><div class="val" id="m-category">—</div></div>
+          <div class="modal-field"><label>Application</label><div class="val" id="m-application">—</div></div>
+          <div class="modal-field"><label>Model</label><div class="val" id="m-model">—</div></div>
+          <div class="modal-field"><label>Wattage</label><div class="val" id="m-wattage">—</div></div>
+          <div class="modal-field"><label>Color Temperature</label><div class="val" id="m-cct">—</div></div>
+          <div class="modal-field"><label>Voltage</label><div class="val" id="m-voltage">—</div></div>
+          <div class="modal-field"><label>Vendor Brand</label><div class="val" id="m-vendor">—</div></div>
+          <div class="modal-field"><label>Mounting / Style</label><div class="val" id="m-mounting">—</div></div>
+          <div class="modal-field"><label>Controls / Sensors</label><div class="val" id="m-controls">—</div></div>
+          <div class="modal-field"><label>Size / Format</label><div class="val" id="m-size">—</div></div>
+          <div class="modal-field"><label>Watts Note</label><div class="val" id="m-watts-note">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" id="modal-prev">← Prev</button>
+      <button class="btn btn-outline btn-sm" id="modal-next">Next →</button>
+      <button class="btn btn-primary btn-sm" id="modal-copy-all">Copy Both Codes</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+// ── INIT ─────────────────────────────────────────────────────
+document.getElementById('nav-logo-img').src = LOGO_B64;
+
+const state = {
+  search: '', app: '', category: '', family: '',
+  wattage: '', cct: '', voltage: '', vendor: '',
+  sortCol: 'id', sortDir: 1,
+  page: 1, perPage: 100,
+};
+
+let filteredData = [...CATALOG_DATA];
+let currentModalIdx = 0;
+
+// ── URL PARAMS ───────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
+if(params.get('app'))  state.app  = params.get('app');
+if(params.get('cat'))  state.category = params.get('cat');
+if(params.get('q'))    state.search   = params.get('q');
+
+// ── BUILD FILTER OPTIONS ─────────────────────────────────────
+function buildOptions(sel, vals) {
+  vals.forEach(v => {
+    if(!v) return;
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+const unique = col => [...new Set(CATALOG_DATA.map(r=>r[col]).filter(Boolean))].sort();
+
+buildOptions(document.getElementById('cat-select'), unique('category'));
+buildOptions(document.getElementById('family-select'), unique('family'));
+buildOptions(document.getElementById('watt-select'), unique('wattage'));
+
+function buildChips(containerId, vals) {
+  const el = document.getElementById(containerId);
+  vals.forEach(v => {
+    const c = document.createElement('div');
+    c.className = 'chip'; c.dataset.val = v;
+    c.textContent = v;
+    el.appendChild(c);
+  });
+}
+buildChips('cct-chips',    unique('cct'));
+buildChips('volt-chips',   unique('voltage'));
+buildChips('vendor-chips', unique('vendorBrand'));
+
+// ── CHIP CLICK HANDLERS ──────────────────────────────────────
+function setupChips(containerId, stateKey) {
+  document.getElementById(containerId).addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    document.querySelectorAll(`#${containerId} .chip`).forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state[stateKey] = chip.dataset.val;
+    state.page = 1;
+    render();
+  });
+}
+setupChips('app-chips',    'app');
+setupChips('cct-chips',    'cct');
+setupChips('volt-chips',   'voltage');
+setupChips('vendor-chips', 'vendor');
+
+// Set initial app chip
+if(state.app) {
+  document.querySelectorAll('#app-chips .chip').forEach(c=>{
+    c.classList.toggle('active', c.dataset.val===state.app);
+  });
+}
+
+// ── SELECT HANDLERS ──────────────────────────────────────────
+document.getElementById('cat-select').addEventListener('change', e=>{ state.category=e.target.value; state.page=1; render(); });
+document.getElementById('family-select').addEventListener('change', e=>{ state.family=e.target.value; state.page=1; render(); });
+document.getElementById('watt-select').addEventListener('change', e=>{ state.wattage=e.target.value; state.page=1; render(); });
+document.getElementById('per-page').addEventListener('change', e=>{ state.perPage=+e.target.value; state.page=1; render(); });
+
+// ── SEARCH ───────────────────────────────────────────────────
+const searchInput = document.getElementById('search-input');
+searchInput.value = state.search;
+let searchTimer;
+searchInput.addEventListener('input', e=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{ state.search=e.target.value.trim().toLowerCase(); state.page=1; render(); }, 200);
+});
+
+// ── CLEAR ─────────────────────────────────────────────────────
+function clearAll() {
+  state.search=''; state.app=''; state.category=''; state.family='';
+  state.wattage=''; state.cct=''; state.voltage=''; state.vendor=''; state.page=1;
+  searchInput.value='';
+  ['cat-select','family-select','watt-select'].forEach(id=>document.getElementById(id).value='');
+  ['app-chips','cct-chips','volt-chips','vendor-chips'].forEach(id=>{
+    document.querySelectorAll(`#${id} .chip`).forEach((c,i)=>c.classList.toggle('active',i===0));
+  });
+  render();
+}
+document.getElementById('clear-btn').addEventListener('click', clearAll);
+document.getElementById('clear-btn2').addEventListener('click', clearAll);
+
+// ── SORT ─────────────────────────────────────────────────────
+document.querySelectorAll('.catalog-table th[data-col]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const col = th.dataset.col;
+    if(state.sortCol===col) state.sortDir *= -1;
+    else { state.sortCol=col; state.sortDir=1; }
+    state.page=1; render();
+    document.querySelectorAll('.catalog-table th').forEach(t=>t.classList.remove('sorted'));
+    th.classList.add('sorted');
+    th.querySelector('.sort-icon').textContent = state.sortDir===1?'↑':'↓';
+  });
+});
+
+// ── FILTER ───────────────────────────────────────────────────
+function applyFilters() {
+  const s = state.search;
+  return CATALOG_DATA.filter(p=>{
+    if(state.app      && p.application !== state.app)      return false;
+    if(state.category && p.category    !== state.category)  return false;
+    if(state.family   && p.family      !== state.family)    return false;
+    if(state.wattage  && p.wattage     !== state.wattage)   return false;
+    if(state.cct      && p.cct         !== state.cct)       return false;
+    if(state.voltage  && p.voltage     !== state.voltage)   return false;
+    if(state.vendor   && p.vendorBrand !== state.vendor)    return false;
+    if(s) {
+      const haystack = [p.lcCode,p.vendorCode,p.family,p.category,p.wattage,p.cct,p.voltage,p.mounting,p.controls,p.vendorBrand].join(' ').toLowerCase();
+      if(!haystack.includes(s)) return false;
+    }
+    return true;
+  }).sort((a,b)=>{
+    let av = a[state.sortCol]||'', bv = b[state.sortCol]||'';
+    if(typeof av==='number') return (av-bv)*state.sortDir;
+    return String(av).localeCompare(String(bv))*state.sortDir;
+  });
+}
+
+// ── APP BADGE ────────────────────────────────────────────────
+function appBadge(app) {
+  if(app==='Interior') return `<span class="badge badge-int">🔵 Interior</span>`;
+  if(app==='Exterior') return `<span class="badge badge-ext">🟠 Exterior</span>`;
+  return `<span class="badge badge-both">⚪ Both</span>`;
+}
+function vendorBadge(v) {
+  const map={'XSY':'tag-orange','RZ Lighting':'tag-orange','JeeLighting':'tag-orange','TorShare':'tag-orange'};
+  return `<span class="badge ${map[v]||'tag-grey'}">${v}</span>`;
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────────
+function render() {
+  filteredData = applyFilters();
+  const total = filteredData.length;
+  const perPage = state.perPage;
+  const totalPages = Math.max(1, Math.ceil(total/perPage));
+  state.page = Math.min(state.page, totalPages);
+
+  document.getElementById('result-count').innerHTML = `<strong>${total.toLocaleString()}</strong> results`;
+  document.getElementById('export-count').textContent = total.toLocaleString();
+
+  const tbody = document.getElementById('table-body');
+  const noRes = document.getElementById('no-results');
+
+  if(total===0) {
+    tbody.innerHTML=''; noRes.classList.remove('hidden'); return;
+  }
+  noRes.classList.add('hidden');
+
+  const start = (state.page-1)*perPage;
+  const slice = filteredData.slice(start, start+perPage);
+
+  tbody.innerHTML = slice.map((p,i)=>`
+    <tr data-idx="${start+i}" style="cursor:pointer;">
+      <td style="color:var(--grey4); font-size:0.75rem;">${p.id}</td>
+      <td>${appBadge(p.application)}</td>
+      <td><span class="badge tag-orange">${p.category}</span></td>
+      <td style="color:var(--grey2); font-size:0.8rem; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${p.family}">${p.family}</td>
+      <td class="code-cell">${p.lcCode}</td>
+      <td>${vendorBadge(p.vendorBrand)}</td>
+      <td class="vendor-cell">${p.vendorCode}</td>
+      <td><span style="color:var(--orange); font-weight:600; font-size:0.8rem;">${p.wattage||'—'}</span></td>
+      <td style="font-size:0.78rem; color:var(--grey2);">${p.cct||'—'}</td>
+      <td style="font-size:0.78rem; color:var(--grey3);">${p.voltage||'—'}</td>
+    </tr>`).join('');
+
+  // Row click → modal
+  tbody.querySelectorAll('tr').forEach(row=>{
+    row.addEventListener('click', ()=> openModal(+row.dataset.idx));
+  });
+
+  // Active filter count
+  const active = [state.app,state.category,state.family,state.wattage,state.cct,state.voltage,state.vendor,state.search].filter(Boolean).length;
+  document.getElementById('active-count').textContent = active ? `${active} filter${active>1?'s':''} active` : '';
+
+  renderPagination(totalPages);
+}
+
+// ── PAGINATION ────────────────────────────────────────────────
+function renderPagination(totalPages) {
+  const pg = document.getElementById('pagination');
+  if(totalPages<=1){ pg.innerHTML=''; return; }
+  let html = `<button class="page-btn" id="pg-prev" ${state.page<=1?'disabled':''}>‹</button>`;
+  const delta=2, pages=[];
+  for(let i=1;i<=totalPages;i++){
+    if(i===1||i===totalPages||Math.abs(i-state.page)<=delta) pages.push(i);
+    else if(pages[pages.length-1]!=='…') pages.push('…');
+  }
+  pages.forEach(p=>{
+    if(p==='…') html+=`<span class="page-info">…</span>`;
+    else html+=`<button class="page-btn${state.page===p?' active':''}" data-p="${p}">${p}</button>`;
+  });
+  html+=`<button class="page-btn" id="pg-next" ${state.page>=totalPages?'disabled':''}>›</button>`;
+  pg.innerHTML=html;
+  pg.querySelector('#pg-prev')?.addEventListener('click',()=>{ state.page--; render(); window.scrollTo(0,200); });
+  pg.querySelector('#pg-next')?.addEventListener('click',()=>{ state.page++; render(); window.scrollTo(0,200); });
+  pg.querySelectorAll('[data-p]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ state.page=+btn.dataset.p; render(); window.scrollTo(0,200); });
+  });
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function openModal(idx) {
+  currentModalIdx = idx;
+  const p = filteredData[idx];
+  if(!p) return;
+  document.getElementById('m-eyebrow').textContent = `${p.category} — ${p.family}`;
+  document.getElementById('m-title').textContent = p.lcCode;
+  document.getElementById('m-badges').innerHTML = appBadge(p.application)+' '+vendorBadge(p.vendorBrand);
+  document.getElementById('m-lc-code').textContent = p.lcCode;
+  document.getElementById('m-vendor-code').textContent = p.vendorCode||'—';
+  const fields={'m-family':p.family,'m-category':p.category,'m-application':p.application,
+    'm-model':p.model,'m-wattage':p.wattage,'m-cct':p.cct,'m-voltage':p.voltage,
+    'm-vendor':p.vendorBrand,'m-mounting':p.mounting,'m-controls':p.controls,
+    'm-size':p.size,'m-watts-note':p.wattsNote};
+  Object.entries(fields).forEach(([id,val])=>{
+    const el=document.getElementById(id);
+    el.textContent=val||'—';
+    el.className=val?'val':'val empty';
+  });
+  document.getElementById('modal-overlay').classList.add('open');
+}
+document.getElementById('modal-close').addEventListener('click',()=> document.getElementById('modal-overlay').classList.remove('open'));
+document.getElementById('modal-overlay').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove('open'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('modal-overlay').classList.remove('open'); });
+document.getElementById('modal-prev').addEventListener('click',()=>{ if(currentModalIdx>0) openModal(currentModalIdx-1); });
+document.getElementById('modal-next').addEventListener('click',()=>{ if(currentModalIdx<filteredData.length-1) openModal(currentModalIdx+1); });
+document.getElementById('modal-copy-all').addEventListener('click',()=>{
+  const p=filteredData[currentModalIdx];
+  navigator.clipboard.writeText(`LC Code: ${p.lcCode}\nVendor Code: ${p.vendorCode}`);
+  showToast('Both codes copied to clipboard!','success');
+});
+
+// Copy buttons
+document.getElementById('modal').addEventListener('click',e=>{
+  const btn=e.target.closest('.copy-btn');
+  if(!btn) return;
+  const text=document.getElementById(btn.dataset.target)?.textContent;
+  if(text){ navigator.clipboard.writeText(text); btn.textContent='✓ Copied'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='Copy'; btn.classList.remove('copied'); },1800); }
+});
+
+// ── EXPORT ───────────────────────────────────────────────────
+document.getElementById('export-csv-btn').addEventListener('click',()=>{
+  const cols=['id','family','category','application','lcCode','vendorBrand','vendorCode','wattage','cct','voltage','mounting','controls','size','wattsNote'];
+  const header=cols.join(',');
+  const rows=filteredData.map(p=>cols.map(c=>{ const v=String(p[c]||''); return v.includes(',')?`"${v}"`:v; }).join(','));
+  downloadFile([header,...rows].join('\n'),'led_connection_catalog.csv','text/csv');
+  showToast(`Downloading ${filteredData.length.toLocaleString()} rows as CSV`);
+});
+document.getElementById('export-json-btn').addEventListener('click',()=>{
+  downloadFile(JSON.stringify(filteredData,null,2),'led_connection_catalog.json','application/json');
+  showToast(`Downloading ${filteredData.length.toLocaleString()} rows as JSON`);
+});
+function downloadFile(content,filename,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=filename; a.click();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── START ─────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
